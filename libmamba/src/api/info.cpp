@@ -156,10 +156,26 @@ namespace mamba
                 });
             }
 
+            // For nb_conda_kernels
+            items.push_back({ "conda_prefix", ctx.prefix_params.root_prefix.string() });
             items.push_back({ "curl version", curl_version() });
             items.push_back({ "libarchive version", archive_version_details() });
 
+            EnvironmentsManager env_manager{ ctx };
+            // For nb_conda_kernels - lifted from micromamba/src/env
+            const auto pfxs = env_manager.list_all_known_prefixes();
+            std::vector<std::string> envs(pfxs.size());
+            std::transform(
+                    pfxs.begin(),
+                    pfxs.end(),
+                    envs.begin(),
+                    [](const mamba::fs::u8path& path) { return path.string(); }
+                );
+            items.push_back({ "envs", envs });
+
             items.push_back({ "envs directories", ctx.envs_dirs });
+            // For nb_conda_kernels
+            items.push_back({ "envs_dirs", ctx.envs_dirs });
             items.push_back({ "package cache", ctx.pkgs_dirs });
 
             std::string name, location;
